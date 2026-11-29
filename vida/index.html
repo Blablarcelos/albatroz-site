@@ -1,3 +1,5 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vida em Dia</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -153,12 +155,28 @@ td{font-variant-numeric:tabular-nums}
 .two .ag .it{padding:6px 8px;font-size:14px}
 .figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.5em,1fr));gap:10px}
 .figs label{margin:0;border:2px dashed var(--line);border-radius:16px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:6px;font-size:12px;text-align:center;overflow:hidden;position:relative;cursor:pointer}
-.figs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.figs img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:4px 4px 22px}
 .figs label span{position:relative;background:var(--card);padding:1px 8px;border-radius:8px}
 .figs input{display:none}
 img.avi{border-radius:50%;object-fit:cover;flex:none;background:var(--soft);display:inline-block}
-.hero .figbig{position:absolute;right:8px;top:8px;width:110px;height:110px;border-radius:50%;border:4px solid rgba(255,255,255,.7);object-fit:cover;background:#fff}
-.juntos{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:20px;margin-bottom:12px;display:block}
+.hero .figbig{position:absolute;right:4px;top:6px;width:110px;height:132px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
+.hero .big{display:flex;align-items:center;gap:4px}
+.hero .big .icn{width:50px;height:50px}
+.hero .meta{padding-right:104px}
+.icn{display:inline-block;vertical-align:middle;flex:none;object-fit:contain}
+.stat .icn{width:24px;height:24px}
+h2 .icn{width:28px;height:28px;margin:-4px 6px 0 0}
+.qk button .icn{width:26px;height:26px}
+.qk button b .icn{width:22px;height:22px}
+.juntos{width:100%;height:210px;object-fit:contain;margin:0 0 10px;display:block}
+.figside{float:right;width:92px;height:116px;object-fit:contain;margin:-4px -4px 4px 8px}
+.figrow{display:flex;justify-content:center;gap:14px;margin:4px 0 14px}
+.figrow img{width:104px;height:124px;object-fit:contain}
+.cele .figcele{display:block;width:200px;height:240px;margin:0 auto;object-fit:contain}
+.tour .ill img{width:86px;height:86px}
+.figrel{width:84px;height:100px;object-fit:contain;flex:none}
+.cele .big{display:flex;justify-content:center;align-items:center;gap:6px}
+h1 .icn{margin:-6px 4px 0 0}
 .tour{text-align:center;padding-top:10px}
 .tour .ill{width:120px;height:120px;margin:16px auto 18px;border-radius:34px;display:grid;place-items:center;color:#fff}
 .tour .ill svg{width:62px;height:62px}
@@ -357,28 +375,29 @@ const REACT={carinho:['Mandar carinho','te mandou um carinho'],orgulho:['Orgulho
 const AJUDA={dieta:n=>`${n} está firme na dieta: evite oferecer besteira hoje e proponha uma refeição saudável juntos.`,treino:n=>`Chame ${n} para treinar junto ou lembre do horário do treino.`,sono:()=>'Combinem de largar as telas mais cedo hoje.',meditacao:n=>`Garanta 10 minutos de silêncio para ${n} meditar.`,igreja:n=>`Convide ${n} para orar ou ir à igreja juntos.`,estudo:n=>`Respeite o horário de estudo de ${n} hoje.`,relacao:()=>'Planejem um momento a dois hoje, sem celular.',agua:n=>`Deixe uma garrafa de água perto de ${n}.`,autocuidado:n=>`Elogie e incentive o momento de autocuidado de ${n}.`,financas:n=>`Ajude ${n} a anotar os gastos de hoje.`};
 function ajudas(u){const n=nome(u),out=[],h=humorHoje(u);if(h&&h.n<=2)out.push(`O humor de ${n} está baixo hoje: um carinho ou uma conversa faz diferença.`);prioridades(u).forEach(x=>{const f=AJUDA[x.h.id];out.push(f?f(n):`Pergunte a ${n} como você pode ajudar com ${x.h.n.toLowerCase()}.`)});if(!streak(u).doneT&&new Date().getHours()>=20)out.push(`${n} ainda não fez o check-in de hoje: que tal lembrar com carinho?`);return out}
 function reactBtns(u,all){return Object.entries(REACT).slice(0,all?4:3).map(([k,v])=>`<button class="btn ghost sm" data-a="react" data-u="${esc(u)}" data-t="${k}">${v[0]}</button>`).join('')}
-function moodPick(sel,act){return `<div class="moods">${[1,2,3,4,5].map(n=>`<button data-a="${act}" data-n="${n}" class="${sel===n?'on':''}" aria-label="${MOOD[n][0]}">${face(n,44)}<span>${MOOD[n][0]}</span></button>`).join('')}</div>`}
+function moodPick(sel,act){return `<div class="moods">${[1,2,3,4,5].map(n=>`<button data-a="${act}" data-n="${n}" class="${sel===n?'on':''}" aria-label="${MOOD[n][0]}">${faceOrFig(S.uid,n,48)}<span>${MOOD[n][0]}</span></button>`).join('')}</div>`}
 function agoraCard(){const a=humorHoje(S.uid),ps=parc();return `<div class="card"><div class="row"><h3 class="sp" style="margin:0">Como você está agora?</h3>${a?`<span class="small mut">${MOOD[a.n][0]}${a.h?' às '+a.h:''}</span>`:''}</div>${moodPick(a&&a.n,'agora')}<p class="small mut" style="margin:6px 0 0">${ps.length?esc(ps.map(nome).join(' e '))+' vê isso no resumo do casal.':'Seu par vê isso quando entrar.'}</p></div>`}
 function recadosCard(){const l=Object.entries(S.recados).filter(([,r])=>r&&r.para===S.uid).sort((a,b)=>String(b[1].em).localeCompare(String(a[1].em))).slice(0,5);if(!l.length)return '';
- return `<div class="card" style="border-color:var(--social)">${l.map(([id,r])=>`<div class="row" style="padding:6px 0">${avatar(r.de,'feliz',34)}<div class="sp"><b>${esc(nome(r.de))} ${esc(REACT[r.tipo]?.[1]||'te mandou um recado')}</b><div class="small mut">${esc(new Date(r.em).toLocaleString('pt-BR',{weekday:'short',hour:'2-digit',minute:'2-digit'}))}</div></div><button class="btn ghost sm" data-a="lido" data-id="${esc(id)}">Ok</button></div>`).join('')}</div>`}
+ return `<div class="card" style="border-color:var(--social)">${l.map(([id,r])=>`<div class="row" style="padding:6px 0">${avatar(r.de,{carinho:'amor',orgulho:'orgulho',forca:'rindo',lembra:'surpreso'}[r.tipo]||'feliz',44)}<div class="sp"><b>${esc(nome(r.de))} ${esc(REACT[r.tipo]?.[1]||'te mandou um recado')}</b><div class="small mut">${esc(new Date(r.em).toLocaleString('pt-BR',{weekday:'short',hour:'2-digit',minute:'2-digit'}))}</div></div><button class="btn ghost sm" data-a="lido" data-id="${esc(id)}">Ok</button></div>`).join('')}</div>`}
 function nosCard(){const ps=parc();
  if(!ps.length)return `<h2>Nós dois</h2><div class="card"><p class="mut" style="margin:0">Compartilhe este link com seu par como Colaborador. Quando responder às perguntas do início, o resumo aparece aqui.</p></div>`;
- return `<h2>Nós dois</h2>${okURL(S.casal.juntos)?`<img class="juntos" src="${esc(S.casal.juntos)}" alt="">`:''}`+ps.map(u=>{const h=humorHoje(u),st=streak(u),m=cks(u)[today()],aj=ajudas(u);
-  const chips=['dieta','treino','sono','relacao'].map(id=>habs(u).find(x=>x.id===id)).filter(Boolean).map(hb=>{const v=m?.habitos?.[hb.id];return `<span class="pill ${v===true?'y':v===false?'n':''}">${esc(hb.n)}${v===true?' ✓':v===false?' ✕':''}</span>`}).join('');
+ const cu=casalURL(casalSlot());
+ return `<h2>Nós dois</h2>${cu?`<img class="juntos" src="${esc(cu)}" alt="">`:''}`+ps.map(u=>{const h=humorHoje(u),st=streak(u),m=cks(u)[today()],aj=ajudas(u);
+  const chips=['dieta','treino','sono','relacao'].map(id=>habs(u).find(x=>x.id===id)).filter(Boolean).map(hb=>{const v=m?.habitos?.[hb.id];return `<span class="pill ${v===true?'y':v===false?'n':''}">${habIc(hb,16)} ${esc(hb.n)}${v===true?' ✓':v===false?' ✕':''}</span>`}).join('');
   const ag=agDia(u,dayIdx()),nx=ag.find(x=>(x.fim||addMin(x.ini,30))>nowHM());
-  return `<div class="card"><div class="row">${faceOrFig(u,h&&h.n,48)}<div class="sp"><b style="font-size:18px">${esc(nome(u))}</b><div class="small mut">${h?MOOD[h.n][0]+(h.h?' às '+h.h:''):'humor ainda não marcado'} · ${st.doneT?'check-in feito':'sem check-in hoje'}</div></div><span class="stat">${I.flame}${st.s}</span></div>${chips?`<div class="row" style="gap:6px;margin-top:10px">${chips}</div>`:''}${nx?`<p class="small" style="margin:10px 0 0"><b>Agora/próximo:</b> ${esc(nx.ini)} ${esc(nx.t)}</p>`:''}${aj.length?`<p class="small" style="margin:10px 0 0"><b>Como ajudar:</b> ${esc(aj[0])}</p>`:''}<div class="row" style="margin-top:12px"><button class="btn sm" data-a="who" data-u="${esc(u)}">Ver resumo completo</button>${reactBtns(u)}</div></div>`}).join('');
+  return `<div class="card"><div class="row">${faceOrFig(u,h&&h.n,48)}<div class="sp"><b style="font-size:18px">${esc(nome(u))}</b><div class="small mut">${h?MOOD[h.n][0]+(h.h?' às '+h.h:''):'humor ainda não marcado'} · ${st.doneT?'check-in feito':'sem check-in hoje'}</div></div><span class="stat">${icon('fogo',24,'Ofensiva')}${st.s}</span></div>${chips?`<div class="row" style="gap:6px;margin-top:10px">${chips}</div>`:''}${nx?`<p class="small" style="margin:10px 0 0"><b>Agora/próximo:</b> ${esc(nx.ini)} ${esc(nx.t)}</p>`:''}${aj.length?`<p class="small" style="margin:10px 0 0"><b>Como ajudar:</b> ${esc(aj[0])}</p>`:''}<div class="row" style="margin-top:12px"><button class="btn sm" data-a="who" data-u="${esc(u)}">Ver resumo completo</button>${reactBtns(u)}</div></div>`}).join('');
 }
-function premiosHTML(u){const p=P(u),mine=u===S.uid;if(!(p.recompensas||[]).length)return '';return `<h2>Prêmios em andamento</h2><div class="card">${p.recompensas.map(r=>{const n=rewProg(u,r),h=CAT.find(c=>c.id===r.h);return `<div class="rew" style="margin-bottom:10px">${ring(n,r.alvo,PIL[h?.p||'corpo'].c,Math.min(n,r.alvo)+'/'+r.alvo)}<div class="sp"><b>${esc(r.premio)}</b><div class="small mut">${esc(h?.n||r.h)} · ${n>=r.alvo?'liberado!':'faltam '+(r.alvo-n)+' dias'}</div>${n>=r.alvo&&mine?`<button class="btn green sm" style="margin-top:6px" data-a="claim" data-id="${esc(r.id)}">Resgatar prêmio</button>`:''}</div></div>`}).join('')}</div>`}
+function premiosHTML(u){const p=P(u),mine=u===S.uid;if(!(p.recompensas||[]).length)return '';return `<h2>${icon('premio',28)}Prêmios em andamento</h2><div class="card">${p.recompensas.map(r=>{const n=rewProg(u,r),h=CAT.find(c=>c.id===r.h);return `<div class="rew" style="margin-bottom:10px">${ring(n,r.alvo,PIL[h?.p||'corpo'].c,Math.min(n,r.alvo)+'/'+r.alvo)}<div class="sp"><b>${esc(r.premio)}</b><div class="small mut">${h?habIc(h,18)+' ':''}${esc(h?.n||r.h)} ·${n>=r.alvo?'liberado!':'faltam '+(r.alvo-n)+' dias'}</div>${n>=r.alvo&&mine?`<button class="btn green sm" style="margin-top:6px" data-a="claim" data-id="${esc(r.id)}">Resgatar prêmio</button>`:''}</div></div>`}).join('')}</div>`}
 function parceiroHTML(u){const p=P(u),st=streak(u),h=humorHoje(u),m=cks(u),t=parse(today()),sh=p.compartilhar?.resumo!==false;
  const last=Object.values(m).sort((a,b)=>b.date.localeCompare(a.date))[0],aj=ajudas(u);
  const week=Array.from({length:7},(_,i)=>ymd(addD(t,i-6)));
- const pil=Object.keys(PIL).map(k=>{const l=habs(u).filter(x=>x.p===k);if(!l.length)return '';return `<div class="card"><h3 style="color:${PIL[k].c}">${PIL[k].n}</h3>${l.map(hb=>{const s=hstat(u,hb),v=m[today()]?.habitos?.[hb.id];return `<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span class="sp">${esc(hb.n)} <span class="small mut">${hb.meta>=7?Math.round(s.cons*100)+'% no mês':s.wk+'/'+hb.meta+' na semana'}</span></span><span class="pill ${v===true?'y':v===false?'n':''}">${v===true?'hoje sim':v===false?'hoje não':'hoje ?'}</span></div>`}).join('')}</div>`}).join('');
+ const pil=Object.keys(PIL).map(k=>{const l=habs(u).filter(x=>x.p===k);if(!l.length)return '';return `<div class="card"><h3 style="color:${PIL[k].c}">${PIL[k].n}</h3>${l.map(hb=>{const s=hstat(u,hb),v=m[today()]?.habitos?.[hb.id];return `<div class="row" style="padding:6px 0;border-top:1px solid var(--line)">${habIc(hb,26)}<span class="sp">${esc(hb.n)}<span class="small mut">${hb.meta>=7?Math.round(s.cons*100)+'% no mês':s.wk+'/'+hb.meta+' na semana'}</span></span><span class="pill ${v===true?'y':v===false?'n':''}">${v===true?'hoje sim':v===false?'hoje não':'hoje ?'}</span></div>`}).join('')}</div>`}).join('');
  return `<h1>Como está ${esc(p.nome)}</h1><p class="mut">Resumo do dia para o casal</p>
- <div class="card"><div class="row">${faceOrFig(u,h&&h.n,64)}<div class="sp"><b style="font-size:20px">${h?MOOD[h.n][0]:'Humor não marcado'}</b><div class="small mut">${h&&h.h?'marcado às '+h.h:h?'no check-in de hoje':'hoje'} · ${st.doneT?'check-in feito':'sem check-in hoje'}</div></div><span class="stat">${I.flame}${st.s}</span></div>
- <div class="moodwk">${week.map(k=>`<div>${face(m[k]?.humor||(p.agora&&p.agora.d===k?p.agora.n:0),30)}<span>${DS[(parse(k).getDay()+6)%7]}</span></div>`).join('')}</div>
+ <div class="card"><div class="row">${faceOrFig(u,h&&h.n,64)}<div class="sp"><b style="font-size:20px">${h?MOOD[h.n][0]:'Humor não marcado'}</b><div class="small mut">${h&&h.h?'marcado às '+h.h:h?'no check-in de hoje':'hoje'} · ${st.doneT?'check-in feito':'sem check-in hoje'}</div></div><span class="stat">${icon('fogo',24,'Ofensiva')}${st.s}</span></div>
+ <div class="moodwk">${week.map(k=>`<div>${faceOrFig(u,m[k]?.humor||(p.agora&&p.agora.d===k?p.agora.n:0),34)}<span>${DS[(parse(k).getDay()+6)%7]}</span></div>`).join('')}</div>
  <p class="small mut" style="margin:8px 0 0">Humor dos últimos 7 dias</p><div class="row" style="margin-top:12px">${reactBtns(u,true)}</div></div>
  ${aj.length?`<h2>Como você pode ajudar</h2><div class="card">${aj.slice(0,4).map((x,i)=>`<p class="small" style="padding:8px 0;margin:0;${i?'border-top:1px solid var(--line)':''}">${esc(x)}</p>`).join('')}</div>`:''}
- ${sh&&last?`<h2>Último check-in · ${fmtD(last.date)}</h2><div class="card">${last.resumo?`<p>${esc(last.resumo)}</p>`:''}${last.vitoria?`<p><b>Vitória:</b> ${esc(last.vitoria)}</p>`:''}${last.aprendizado?`<p style="margin:0"><b>Aprendizado:</b> ${esc(last.aprendizado)}</p>`:''}${!last.resumo&&!last.vitoria&&!last.aprendizado?'<p class="mut" style="margin:0">Sem anotações nesse dia.</p>':''}</div>`:''}
+ ${sh&&last?`<h2>Último check-in · ${fmtD(last.date)}</h2><div class="card">${last.resumo?`<p>${esc(last.resumo)}</p>`:''}${last.vitoria?`<p>${icon('estrela',20)} <b>Vitória:</b>${esc(last.vitoria)}</p>`:''}${last.aprendizado?`<p style="margin:0"><b>Aprendizado:</b> ${esc(last.aprendizado)}</p>`:''}${!last.resumo&&!last.vitoria&&!last.aprendizado?'<p class="mut" style="margin:0">Sem anotações nesse dia.</p>':''}</div>`:''}
  <h2>Agenda de hoje</h2><div class="card">${agList(u,dayIdx(),today(),false)}</div>
  <h2>Hábitos hoje</h2>${pil||'<p class="mut">Sem hábitos ativos.</p>'}
  ${premiosHTML(u)}<h2>Calendário</h2><div class="card">${calendar(u)}</div>`;
@@ -394,7 +413,7 @@ function ring(n,alvo,cor,label){
 function top(){
  const ids=Object.keys(S.perfis);const st=S.who?streak(S.who):{s:0};
  $('#top').innerHTML=`<div class="who">${ids.map(u=>`<button class="chip ${u===S.who?'on':''}" data-a="who" data-u="${esc(u)}">${avatar(u,'neutro',22)}${esc(P(u).nome)}</button>`).join('')}</div>
- <span class="stat">${I.flame}${st.s}</span><span class="stat">${I.gem}${S.who?xp(S.who):0}</span>`;
+ <span class="stat">${icon('fogo',24,'Ofensiva')}${st.s}</span><span class="stat">${icon('xp',24,'XP')}${S.who?xp(S.who):0}</span>`;
 }
 function tabs(){
  const t=[['inicio','Início',I.home],['agenda','Agenda',I.cal],['checkin','Check-in',I.mic],['habitos','Hábitos',I.list],['financas','Finanças',I.coin]];
@@ -421,11 +440,11 @@ V.inicio=()=>{
  const ids=Object.keys(S.perfis);
  const ident=(p.identidade&&p.identidade.length?p.identidade:(p.tracos||[]).map(t=>IDENT.find(x=>x.id===t)?.f).filter(Boolean));
  return `<h1>${mine?'Oi, '+esc(p.nome):esc(p.nome)}</h1><p class="mut">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p>
- ${nextBar()}<div class="card hero">${figURL(u,st.doneT?'feliz':'neutro')?`<img class="figbig" src="${esc(figURL(u,st.doneT?'feliz':'neutro'))}" alt="">`:flameBig}<div class="big">${st.s}</div><div style="font-weight:900;font-size:18px">dias de ofensiva</div>
- <div class="small" style="opacity:.92">Recorde ${st.b} · ${st.f} protetor${st.f===1?'':'es'} · nível ${Math.floor(xp(u)/300)+1}</div>${weekRow(u)}
+ ${nextBar()}<div class="card hero">${figImg(u,heroSlot(u),'figbig')||flameBig}<div class="big">${icon('fogo',50)}${st.s}</div><div style="font-weight:900;font-size:18px">dias de ofensiva</div>
+ <div class="small meta" style="opacity:.95">${icon('recorde',18)} Recorde ${st.b} · ${icon('protetor',18)} ${st.f} protetor${st.f===1?'':'es'} · ${icon(Math.floor(xp(u)/300)+1>=10?'coroa':'nivel',18)} nível ${Math.floor(xp(u)/300)+1}</div>${weekRow(u)}
  ${mine?(st.doneT?`<p style="margin:14px 0 0;font-weight:800">Check-in de hoje feito. Volte amanhã para manter o fogo.</p>`:`<button class="btn full" style="margin-top:14px;background:#fff;color:var(--fire);box-shadow:0 4px 0 #ffd2b8" data-a="go" data-v="checkin">${I.mic.replace('<svg','<svg width="22" height="22"')}Fazer o check-in de hoje</button>`):''}</div>
  ${recadosCard()}${agoraCard()}${nosCard()}
- <h2>Prioridade de hoje</h2><div class="card">${pr.length?pr.slice(0,5).map((x,i)=>{const d=dica(x.h.id,new Date().getDate()+i);return `<div class="pri"><span class="dot" style="background:${PIL[x.h.p].c}"></span><div class="sp"><div class="row" style="gap:6px"><b>${esc(x.h.n)}</b><span class="tag" style="background:${x.c}">${x.tag}</span></div><p class="small" style="margin:4px 0">${esc(x.txt)}</p><p class="small mut" style="margin:0"><b>${esc(d[0])}:</b> ${esc(d[1])} <i>(${esc(d[2])})</i></p></div></div>`}).join(''):`<p class="mut" style="margin:0">${Object.keys(cks(u)).length?'Nada em risco agora. Mantenha o ritmo.':'Faça o primeiro check-in e eu começo a apontar onde focar.'}</p>`}
+ <h2>Prioridade de hoje</h2><div class="card">${figImg(u,pr.length?['bravo','triste','ansioso','surpreso'][pr[0].n]:'meditando','figside')}${pr.length?pr.slice(0,5).map((x,i)=>{const d=dica(x.h.id,new Date().getDate()+i);return `<div class="pri">${habIc(x.h,30)}<div class="sp"><div class="row" style="gap:6px"><b>${esc(x.h.n)}</b><span class="tag" style="background:${x.c}">${x.tag}</span></div><p class="small" style="margin:4px 0">${esc(x.txt)}</p><p class="small mut" style="margin:0"><b>${esc(d[0])}:</b> ${esc(d[1])} <i>(${esc(d[2])})</i></p></div></div>`}).join(''):`<p class="mut" style="margin:0">${Object.keys(cks(u)).length?'Nada em risco agora. Mantenha o ritmo.':'Faça o primeiro check-in e eu começo a apontar onde focar.'}</p>`}
  ${mine?`<div style="margin-top:12px"><button class="btn ghost sm" data-a="coach" ${S.busy.coach?'disabled':''}>${S.busy.coach?'Pensando…':'Plano personalizado com Claude'}</button></div>${p.plano?`<div class="ai" style="margin-top:10px">${esc(p.plano)}</div><p class="small mut" style="margin-top:6px">Gerado em ${esc(p.planoEm||'')}</p>`:''}`:''}</div>
  ${premiosHTML(u)}
  ${ident.length?`<h2>Quem ${mine?'estou me tornando':esc(p.nome)+' está se tornando'}</h2><div class="card">${ident.map(f=>`<p style="font-weight:800">${esc(f)}</p>`).join('')}</div>`:''}
@@ -440,7 +459,7 @@ V.habitos=()=>{
  const off=hs.filter(h=>!h.on);
  return seg+`<h1>Hábitos</h1><p class="mut">Ofensiva de cada hábito, últimos 14 dias e consistência em 30 dias. Toque para ver dicas.</p>
  ${Object.keys(PIL).map(k=>{const l=habs(u).filter(h=>h.p===k);if(!l.length)return '';return `<h2 style="color:${PIL[k].c}">${PIL[k].n}</h2><div class="card" style="padding-top:4px;padding-bottom:4px">${l.map((h,i)=>{const st=hstat(u,h),m=cks(u),t=parse(today());
-  return `<button class="hab" data-a="hab" data-id="${esc(h.id)}" style="${i===0?'border-top:0':''}"><span class="stat" style="font-size:15px;color:${st.s?'var(--fire)':'var(--mut)'}">${st.s?I.flame:I.flameW}${st.s}${h.meta<7?'s':''}</span><div><b>${esc(h.n)}</b> <span class="small mut">${h.meta>=7?'todo dia':h.meta+'x por semana · '+st.wk+'/'+h.meta+' nesta'}</span><div class="dots">${Array.from({length:14},(_,j)=>{const ck=m[ymd(addD(t,j-13))];return `<i class="${done(ck,h.id)?'y':ck&&ck.habitos&&ck.habitos[h.id]===false?'n':''}"></i>`}).join('')}</div></div><b style="color:${st.cons>=.8?'var(--ok)':st.cons<.5?'var(--bad)':'var(--ink)'}">${Math.round(st.cons*100)}%</b></button>`}).join('')}</div>`}).join('')}
+  return `<button class="hab" data-a="hab" data-id="${esc(h.id)}" style="${i===0?'border-top:0':''}"><span class="stat" style="font-size:15px;color:${st.s?'var(--fire)':'var(--mut)'}">${st.s?icon('fogo',22):I.flameW}${st.s}${h.meta<7?'s':''}</span><div>${habIc(h,22)} <b>${esc(h.n)}</b> <span class="small mut">${h.meta>=7?'todo dia':h.meta+'x por semana · '+st.wk+'/'+h.meta+' nesta'}</span><div class="dots">${Array.from({length:14},(_,j)=>{const ck=m[ymd(addD(t,j-13))];return `<i class="${done(ck,h.id)?'y':ck&&ck.habitos&&ck.habitos[h.id]===false?'n':''}"></i>`}).join('')}</div></div><b style="color:${st.cons>=.8?'var(--ok)':st.cons<.5?'var(--bad)':'var(--ink)'}">${Math.round(st.cons*100)}%</b></button>`}).join('')}</div>`}).join('')}
  ${mine?`<h2>Prêmios</h2><div class="card">${(p.recompensas||[]).map(r=>{const n=rewProg(u,r);return `<div class="row" style="padding:6px 0"><div class="sp"><b>${esc(r.premio)}</b><div class="small mut">${esc(CAT.find(c=>c.id===r.h)?.n||r.h)} · ${n}/${r.alvo} dias · resgatado ${(r.resgates||[]).length}x</div></div><button class="del" data-a="delrew" data-id="${esc(r.id)}" aria-label="Remover">✕</button></div>`}).join('')||'<p class="mut">Nenhum prêmio ainda.</p>'}
  <form id="frew"><label for="rh">Hábito</label><select id="rh">${habs(u).map(h=>`<option value="${esc(h.id)}">${esc(h.n)}</option>`).join('')}</select><div class="gr2"><div><label for="ra">Dias concluídos</label><input id="ra" type="number" min="1" max="365" value="7" required></div><div><label for="rp">Prêmio</label><input id="rp" placeholder="Ex.: lanche livre" required></div></div><button class="btn sm" style="margin-top:10px">Adicionar prêmio</button></form></div>
  <h2>Adicionar hábito</h2><div class="card">${off.length?`<div class="tr" style="margin-bottom:12px">${off.map(h=>`<button data-a="hon" data-id="${esc(h.id)}">+ ${esc(h.n)}</button>`).join('')}</div>`:''}
@@ -468,7 +487,7 @@ V.checkin=()=>{
 function gastosHTML(r){return `<h3>Gastos do dia</h3>${(r.gastos||[]).map((g,i)=>`<div class="row" style="padding:4px 0"><span class="sp">${esc(g.desc)}</span><b>${brl(g.valor)}</b><button class="del" data-a="delg" data-i="${i}">✕</button></div>`).join('')||'<p class="mut small">Nenhum gasto.</p>'}
  <form id="fg" class="gr2" style="margin-top:6px"><input id="gd" placeholder="Com quê" required><input id="gv" type="number" step="0.01" min="0" placeholder="R$" required><button class="btn ghost sm" style="grid-column:1/-1">Adicionar gasto</button></form>`}
 function quickHTML(){const r=S.draft.res;return `<div class="card"><h3>Humor de hoje</h3>${moodPick(r.humor,'hum')}</div>
- <div class="card"><h3>O que você fez hoje?</h3><p class="small mut" style="margin:0">Um toque = fiz. Dois toques = não fiz.</p><div class="qk">${habs(S.uid).map(h=>{const v=r.habitos[h.id];return `<button class="${v===true?'y':v===false?'n':''}" data-a="cyc" data-id="${esc(h.id)}"><span class="dot" style="background:${PIL[h.p].c};margin:0"></span>${esc(h.n)}<b>${v===true?'✓':v===false?'✕':''}</b></button>`}).join('')}</div></div>
+ <div class="card"><h3>O que você fez hoje?</h3><p class="small mut" style="margin:0">Um toque = fiz. Dois toques = não fiz.</p><div class="qk">${habs(S.uid).map(h=>{const v=r.habitos[h.id];return `<button class="${v===true?'y':v===false?'n':''}" data-a="cyc" data-id="${esc(h.id)}">${habIc(h,26)}${esc(h.n)}<b>${v===true?icon('feito',22,'feito'):v===false?'✕':''}</b></button>`}).join('')}</div></div>
  <div class="card"><label for="nota" style="margin-top:0">Algo pra contar? (opcional)</label><input id="nota" value="${esc(r.resumo)}" placeholder="Dia corrido, mas treinei"><label for="vit">Vitória do dia (opcional)</label><input id="vit" value="${esc(r.vitoria||'')}"></div>
  <div class="card">${gastosHTML(r)}</div>
  <button class="btn green full" data-a="salvar" ${S.busy.sv?'disabled':''}>Salvar check-in</button>
@@ -478,7 +497,7 @@ function review(){
  return `<h1>Confere pra mim</h1><p class="mut">${fmtD(d.date)} · ajuste o que eu entendi errado e salve.</p>
  ${r.resumo?`<div class="card"><p style="margin:0">${esc(r.resumo)}</p></div>`:''}
  <div class="card"><h3>Humor</h3>${moodPick(r.humor,'hum')}</div>
- ${Object.keys(PIL).map(k=>{const l=habs(S.uid).filter(h=>h.p===k);if(!l.length)return '';return `<div class="card"><h3 style="color:${PIL[k].c}">${PIL[k].n}</h3>${l.map(h=>{const v=r.habitos[h.id];return `<div class="row" style="padding:7px 0;border-top:1px solid var(--line)"><span class="sp">${esc(h.n)}</span><span class="tri"><button class="${v===true?'y':''}" data-a="tri" data-id="${esc(h.id)}" data-v="1">Fiz</button><button class="${v===false?'n':''}" data-a="tri" data-id="${esc(h.id)}" data-v="0">Não</button></span></div>`}).join('')}</div>`}).join('')}
+ ${Object.keys(PIL).map(k=>{const l=habs(S.uid).filter(h=>h.p===k);if(!l.length)return '';return `<div class="card"><h3 style="color:${PIL[k].c}">${PIL[k].n}</h3>${l.map(h=>{const v=r.habitos[h.id];return `<div class="row" style="padding:7px 0;border-top:1px solid var(--line)">${habIc(h,26)}<span class="sp">${esc(h.n)}</span><span class="tri"><button class="${v===true?'y':''}" data-a="tri" data-id="${esc(h.id)}" data-v="1">Fiz</button><button class="${v===false?'n':''}" data-a="tri" data-id="${esc(h.id)}" data-v="0">Não</button></span></div>`}).join('')}</div>`}).join('')}
  <div class="card">${gastosHTML(r)}</div>
  <div class="card"><label for="vit" style="margin-top:0">Vitória do dia</label><input id="vit" value="${esc(r.vitoria||'')}"><label for="apr">Aprendizado</label><input id="apr" value="${esc(r.aprendizado||'')}"></div>
  <div class="row"><button class="btn ghost" data-a="voltar">Voltar</button><button class="btn green sp" data-a="salvar" ${S.busy.sv?'disabled':''}>Salvar check-in</button></div>`;
@@ -512,7 +531,8 @@ V.financas=()=>{
   body=`<div class="kpis"><div class="kpi"><span>Gastos falados em ${MESL[n.getMonth()]}</span><b>${brl(tot)}</b></div>${ids.map(u=>`<div class="kpi"><span>${esc(nome(u))}</span><b>${brl(all.filter(g=>g.u===u).reduce((a,g)=>a+(+g.valor||0),0))}</b></div>`).join('')}</div>
   <div class="card"><h3>Do check-in de cada dia</h3>${all.length?`<div class="scroll"><table><tr><th>Gasto</th><th>Dia</th><th>Quem</th><th>Valor</th></tr>${all.map(g=>`<tr><td style="white-space:normal">${esc(g.desc)}</td><td>${fmtD(g.date)}</td><td>${esc(nome(g.u))}</td><td>${brl(g.valor)}</td></tr>`).join('')}</table></div>`:'<p class="mut small">Conte seus gastos no áudio do check-in e eles aparecem aqui.</p>'}</div>`;
  }
- return `<h1>Finanças do casal</h1><p class="mut">Plano mensal, divisão das contas e quanto vocês terão no futuro.</p>
+ const ff=ids.map(u=>figImg(u,'economia','')).join('');
+ return `<h1>${icon('cofrinho',38)} Finanças do casal</h1><p class="mut">Plano mensal, divisão das contas e quanto vocês terão no futuro.</p>${ff?`<div class="figrow">${ff}</div>`:''}
  <div class="seg"><button class="${S.finTab==='plano'?'on':''}" data-a="ft" data-t="plano">Plano</button><button class="${S.finTab==='proj'?'on':''}" data-a="ft" data-t="proj">Futuro</button><button class="${S.finTab==='gastos'?'on':''}" data-a="ft" data-t="gastos">Gastos</button></div>${body}`;
 };
 function drawProj(){
@@ -545,6 +565,7 @@ V.relatorios=()=>{
  const key=u+S.rel.per+ymd(a);
  return `<h1>Relatórios</h1><div class="seg"><button class="${S.rel.per==='semana'?'on':''}" data-a="rper" data-p="semana">Semanal</button><button class="${S.rel.per==='mes'?'on':''}" data-a="rper" data-p="mes">Mensal</button></div>
  <div class="row" style="margin-bottom:12px"><button class="btn ghost sm" data-a="roff" data-d="-1">‹</button><h3 class="sp" style="text-align:center;margin:0">${lbl}</h3><button class="btn ghost sm" data-a="roff" data-d="1" ${S.rel.off>=0?'disabled':''}>›</button></div>
+ ${(()=>{const k=rate>=.8?['orgulho','Mandou muito bem neste período!']:rate>=.5?['feliz','No caminho certo. Dá pra subir mais um pouco.']:r.ck?['ansioso','Período fraco. Recomece pequeno, sem culpa.']:['triste','Nenhum check-in neste período ainda.'];const f=figImg(u,k[0],'figrel');return f?`<div class="row" style="margin-bottom:10px">${f}<p class="sp" style="margin:0;font-weight:800">${k[1]}</p></div>`:''})()}
  <div class="kpis"><div class="kpi"><span>Check-ins</span><b>${r.ck}/${r.days}</b><span>${rate>=prate?'+':''}${Math.round((rate-prate)*100)} pts vs anterior</span></div><div class="kpi"><span>XP ganho</span><b>${r.x}</b><span>anterior ${pr.x}</span></div><div class="kpi"><span>Humor médio</span><b>${r.hum?r.hum.toFixed(1).replace('.',','):'–'}</b><span>de 1 a 5</span></div></div>
  <div class="card"><h3>Pilares da vida</h3>${pil.map(o=>`<div style="margin:10px 0"><div class="row"><b class="sp">${PIL[o.k].n}</b><span>${Math.round(o.pct*100)}%</span></div><div class="bar"><i style="width:${o.pct*100}%;background:${PIL[o.k].c}"></i></div></div>`).join('')||'<p class="mut">Sem hábitos ativos.</p>'}</div>
  <div class="card"><h3>Hábito a hábito</h3><div class="scroll"><table><tr><th>Hábito</th><th>Feito</th><th>Meta</th><th>%</th></tr>${Object.values(r.per).sort((x,y)=>x.pct-y.pct).map(o=>`<tr><td>${esc(o.h.n)}</td><td>${o.n}</td><td>${o.exp}</td><td style="color:${o.pct>=.8?'var(--ok)':o.pct<.5?'var(--bad)':'inherit'}"><b>${Math.round(o.pct*100)}%</b></td></tr>`).join('')}</table></div></div>
@@ -628,19 +649,40 @@ async function relai(key){
 }
 
 /* ---------- figurinhas ---------- */
-const SLOTS=[['neutro','Normal'],['feliz','Feliz'],['triste','Triste'],['treino','Treinando'],['festa','Comemorando']];
-const CSLOTS=[['juntos','Nós dois'],['juntosTreino','Treinando juntos'],['juntosFesta','Comemorando juntos']];
-const okURL=u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('/_blob/'));
-function figURL(u,slot){const f=P(u)?.fig||{};const x=f[slot]||f.neutro;return okURL(x)?x:''}
-function avatar(u,slot,sz){const x=figURL(u,slot);if(x)return `<img class="avi" src="${esc(x)}" width="${sz}" height="${sz}" alt="">`;return `<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.5)}px;background:${esc(P(u)?.cor||'#888')}">${esc((P(u)?.nome||'?')[0])}</span>`}
-const moodSlot=n=>!n?'neutro':n<=2?'triste':n>=4?'feliz':'neutro';
-function faceOrFig(u,n,sz){return figURL(u,moodSlot(n))?avatar(u,moodSlot(n),sz):face(n,sz)}
+const SLOTS=[['neutro','Normal'],['feliz','Feliz'],['triste','Triste'],['bravo','Bravo'],['amor','Apaixonado'],['surpreso','Surpreso'],['ansioso','Ansioso'],['rindo','Rindo'],['orgulho','Orgulhoso'],['cansado','Cansado'],['dormindo','Dormindo'],['doente','Doente'],['meditando','Meditando'],['treino','Treinando'],['corrida','Correndo'],['festa','Comemorando'],['dieta','Dieta'],['agua','Bebendo água'],['estudo','Estudando'],['economia','Economizando']];
+const CSLOTS=[['juntos','Nós dois'],['juntosTreino','Treinando juntos'],['juntosFesta','Comemorando juntos'],['juntosAmor','Apaixonados'],['juntosCozinha','Cozinhando juntos'],['juntosFilme','Noite de filme']];
+const HEADS=new Set(['neutro','feliz','triste','bravo','amor','surpreso','ansioso','rindo','orgulho','cansado']);
+/* figurinha de cada hábito (tela do hábito) */
+const HFIG={treino:'treino',esporte:'corrida',dieta:'dieta',agua:'agua',sono:'dormindo',meditacao:'meditando',igreja:'meditando',estudo:'estudo',trabalho:'estudo',oratoria:'surpreso',financas:'economia',relacao:'amor',autocuidado:'orgulho',amigos:'rindo',familia:'feliz',hobby:'feliz',musica:'rindo'};
+const okURL=u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('/_blob/')||/^fig\/[\w/.-]+$/.test(u));
+const icon=(k,sz,alt)=>`<img class="icn" src="fig/ic/${k}.webp" width="${sz}" height="${sz}" alt="${esc(alt||'')}">`;
+const habIc=(h,sz)=>CAT.some(c=>c.id===h.id)?icon('hab-'+h.id,sz||28):`<span class="dot" style="background:${PIL[h.p].c};margin:0"></span>`;
+/* conjunto pronto de caricaturas, pelo nome do perfil */
+function figSet(u){const n=String(P(u)?.nome||'').toLowerCase();return /kawan/.test(n)?'kawan':/^i[sz]a|izab|isab/.test(n)?'iza':''}
+function figURL(u,slot){const f=P(u)?.fig||{},s=figSet(u);if(okURL(f[slot]))return f[slot];if(s)return `fig/${s}/${slot}.webp`;return okURL(f.neutro)?f.neutro:''}
+function headURL(u,slot){const f=P(u)?.fig||{},s=figSet(u);if(okURL(f[slot]))return f[slot];if(s)return `fig/${s}/r/${HEADS.has(slot)?slot:'neutro'}.webp`;return okURL(f.neutro)?f.neutro:''}
+function avatar(u,slot,sz){const x=headURL(u,slot);if(x)return `<img class="avi" src="${esc(x)}" width="${sz}" height="${sz}" alt="">`;return `<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.5)}px;background:${esc(P(u)?.cor||'#888')}">${esc((P(u)?.nome||'?')[0])}</span>`}
+function figImg(u,slot,cls){const x=figURL(u,slot);return x?`<img class="${cls}" src="${esc(x)}" alt="">`:''}
+const moodSlot=n=>[null,'triste','cansado','neutro','feliz','rindo'][n]||'neutro';
+function faceOrFig(u,n,sz){return n&&headURL(u,moodSlot(n))?avatar(u,moodSlot(n),sz):face(n,sz)}
+function heroSlot(u){const st=streak(u),hr=new Date().getHours(),hm=humorHoje(u);
+ if(hm&&hm.n===1)return 'doente';if(hm&&hm.n===2)return 'triste';
+ if(st.doneT)return hr>=22?'dormindo':st.s&&st.s%7===0?'orgulho':'feliz';
+ return hr>=21?'ansioso':hr<9?'cansado':'neutro'}
+function casalURL(k){if(okURL(S.casal[k]))return S.casal[k];const s=Object.keys(S.perfis).map(figSet);return s.includes('kawan')&&s.includes('iza')?`fig/casal/${k}.webp`:okURL(S.casal.juntos)?S.casal.juntos:''}
+function casalSlot(){const ids=Object.keys(S.perfis),t=today(),hr=new Date().getHours();
+ const all=f=>ids.length>1&&ids.every(u=>f(cks(u)[t]));
+ if(all(c=>done(c,'treino')))return 'juntosTreino';
+ if(ids.some(u=>done(cks(u)[t],'relacao')))return 'juntosAmor';
+ if(all(c=>done(c,'dieta')))return 'juntosCozinha';
+ if(all(c=>!!c))return 'juntosFesta';
+ return hr>=19?'juntosFilme':'juntos'}
 function perfilHTML(){const p=me(),ps=parc();
  return `<h1>Perfil</h1>
- <h2>Suas figurinhas</h2><p class="mut small">Caricaturas que aparecem no app: no topo, no fogo da ofensiva, no humor e na comemoração. Toque num quadrado para enviar a imagem.</p>
- ${assets?'':'<div class="note">O envio de imagens não está disponível nesta tela. Peça ao Claude para colocar as figurinhas para você.</div>'}
- <div class="figs">${SLOTS.map(([k,n])=>`<label>${okURL(p.fig?.[k])?`<img src="${esc(p.fig[k])}" alt="">`:''}<span>${n}</span><input type="file" accept="image/*" data-fig="${k}" ${assets?'':'disabled'}></label>`).join('')}</div>
- <h2>Figurinhas do casal</h2><div class="figs">${CSLOTS.map(([k,n])=>`<label>${okURL(S.casal[k])?`<img src="${esc(S.casal[k])}" alt="">`:''}<span>${n}</span><input type="file" accept="image/*" data-fig="${k}" data-casal="1" ${assets?'':'disabled'}></label>`).join('')}</div>
+ <h2>Suas figurinhas</h2><p class="mut small">Elas mudam sozinhas pelo app: no topo, na ofensiva, no humor, em cada hábito, nos prêmios, nas finanças e na comemoração. Toque numa para trocar pela sua própria imagem.</p>
+ ${assets?'':'<div class="note">Trocar imagens não está disponível nesta tela.</div>'}
+ <div class="figs">${SLOTS.map(([k,n])=>{const x=figURL(S.uid,k);return `<label>${x?`<img src="${esc(x)}" alt="">`:''}<span>${n}</span><input type="file" accept="image/*" data-fig="${k}" ${assets?'':'disabled'}></label>`}).join('')}</div>
+ <h2>Figurinhas do casal</h2><div class="figs">${CSLOTS.map(([k,n])=>{const x=casalURL(k);return `<label>${x?`<img src="${esc(x)}" alt="">`:''}<span>${n}</span><input type="file" accept="image/*" data-fig="${k}" data-casal="1" ${assets?'':'disabled'}></label>`}).join('')}</div>
  <h2>Lembretes</h2><div class="card"><form id="fap"><label for="apx" style="margin-top:0">Como quer ser chamado(a) nos lembretes</label><div class="row"><input id="apx" value="${esc(p.apelido||p.nome)}" style="flex:1;width:auto"><button class="btn ghost sm">Salvar</button></div></form><p class="small mut" style="margin:8px 0 0">Ex.: “${esc(p.apelido||p.nome)}, não esquece de treinar”.</p></div>
  <h2>Com o casal</h2><div class="card"><div class="row"><div class="sp"><b>Mostrar meu resumo do dia</b><div class="small mut">${esc(ps.map(nome).join(' e ')||'Seu par')} sempre vê humor, ofensiva, hábitos e sua agenda do app. Isto mostra também o resumo, a vitória e o aprendizado. O relato completo não aparece na tela.</div></div><button class="btn sm ${p.compartilhar?.resumo!==false?'green':'ghost'}" data-a="share">${p.compartilhar?.resumo!==false?'Mostrando':'Oculto'}</button></div></div>
  <p class="row"><button class="btn ghost sm" data-a="onb">Refazer perguntas do início</button><button class="btn ghost sm" data-a="tour">Ver o tour do app</button></p>`}
@@ -648,15 +690,15 @@ function perfilHTML(){const p=me(),ps=parc();
 /* ---------- tour ---------- */
 const TOUR=[
  [I.flameW,'var(--fire)','Oi, {n}! Bem-vindo(a) ao Vida em Dia','Seu app de vida a dois: hábitos, humor, agenda, prêmios e dinheiro do casal. Leva 1 minuto pra conhecer tudo.'],
- [I.flameW,'var(--fire)','Ofensiva','Faça o check-in todo dia para manter o fogo aceso. A cada 7 dias seguidos você ganha um protetor que salva a ofensiva num dia esquecido.'],
+ ['ic:fogo','var(--fire)','Ofensiva','Faça o check-in todo dia para manter o fogo aceso. A cada 7 dias seguidos você ganha um protetor que salva a ofensiva num dia esquecido.'],
  [I.mic,'var(--fire)','Check-in em 20 segundos','Toque no botão laranja do meio. No modo Rápido: uma carinha de humor e toques nos hábitos. No modo Por voz: conte seu dia falando e o Claude preenche tudo.'],
  [I.heart,'var(--social)','Nós dois','No Início você vê o seu par: humor, dieta, treino, sono e como ajudar hoje. Mande carinho, força ou um lembrete com um toque.'],
  [I.cal,'var(--alma)','Agenda da semana','Monte a rotina de segunda a domingo: acordar, café, treino, terapia. Fale ou escreva “treino segunda, quarta e sexta às 7h” e o app organiza.'],
  [I.bell,'var(--mente)','Lembretes com o seu nome','Cada horário vai para o seu Google Agenda com um aviso no celular: “{n}, não esquece de treinar”. Vocês veem a agenda um do outro.'],
- [I.list,'var(--corpo)','Hábitos e prêmios','Cada hábito tem ofensiva própria. Cada dia cumprido vale uma fatia do prêmio: 7 dias de dieta liberam o lanche, 30 de treino o tênis novo.'],
+ ['ic:premio','var(--corpo)','Hábitos e prêmios','Cada hábito tem ofensiva própria. Cada dia cumprido vale uma fatia do prêmio: 7 dias de dieta liberam o lanche, 30 de treino o tênis novo.'],
  [I.chart,'var(--alma)','Prioridade e relatórios','O app aponta o que está em risco (nunca falhe 2 vezes) com dicas de Hábitos Atômicos e O Poder do Hábito. Em Hábitos › Relatórios tem a semana e o mês.'],
- [I.coin,'var(--fin)','Finanças do casal','Plano mensal, divisão das contas pela renda de cada um e quanto vocês terão em 1, 3 e 5 anos.'],
- [I.star,'var(--fire)','Suas figurinhas','Em Hábitos › Perfil, coloque suas caricaturas: feliz, triste, treinando, comemorando e o casal junto. Elas aparecem pelo app todo.']
+ ['ic:cofrinho','var(--fin)','Finanças do casal','Plano mensal, divisão das contas pela renda de cada um e quanto vocês terão em 1, 3 e 5 anos.'],
+ ['ic:estrela','var(--fire)','Suas figurinhas','Vocês viraram desenho! São 20 figurinhas de cada um e 6 do casal, que mudam com o humor, a hora do dia, cada hábito, os prêmios e as comemorações. Em Hábitos › Perfil dá para ver e trocar todas.']
 ];
 
 /* ---------- agenda ---------- */
@@ -780,11 +822,11 @@ function renderSheet(){
  const el=$('#sheet');
  if(!S.sheet){el.innerHTML='';return}
  if(S.sheet==='onb'){el.innerHTML=`<div class="sheet full"><div class="pn">${onbHTML()}</div></div>`;return}
- if(S.sheet.cele){const x=S.sheet;el.innerHTML=`<div class="sheet full"><div class="pn cele">${figURL(S.uid,'festa')?`<img class="avi" src="${esc(figURL(S.uid,'festa'))}" width="180" height="180" alt="">`:flameBig.replace('class="flame"','')}<div class="big">${x.s}</div><h1>${x.up?'Ofensiva aumentou!':'Check-in salvo!'}</h1><p class="mut">+${x.xp} XP · cada dia conta como mais uma fatia dos seus prêmios.</p><button class="btn full" style="margin-top:24px" data-a="closesheet">Continuar</button></div></div>`;return}
- if(S.sheet==='tour'){const i=S.tourI,t=TOUR[i];el.innerHTML=`<div class="sheet full"><div class="pn tour"><div class="row"><span class="sp"></span><button class="btn ghost sm" data-a="closesheet">Pular</button></div><div class="ill" style="background:${t[1]}">${t[0]}</div><h1>${esc(t[2].replace('{n}',me()?.apelido||me()?.nome||''))}</h1><p class="mut">${esc(t[3].replace('{n}',me()?.apelido||me()?.nome||'você'))}</p><div class="dotsT">${TOUR.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="row">${i?'<button class="btn ghost" data-a="tprev">Voltar</button>':''}<button class="btn sp" data-a="${i===TOUR.length-1?'closesheet':'tnext'}">${i===TOUR.length-1?'Começar a usar':'Próximo'}</button></div></div></div>`;return}
+ if(S.sheet.cele){const x=S.sheet;el.innerHTML=`<div class="sheet full"><div class="pn cele">${figImg(S.uid,x.up&&x.s&&x.s%7===0?'orgulho':'festa','figcele')||flameBig.replace('class="flame"','')}<div class="big">${icon('fogo',60)}${x.s}</div><h1>${x.up?'Ofensiva aumentou!':'Check-in salvo!'}</h1><p class="mut">${icon('xp',22)} +${x.xp} XP · cada dia conta como mais uma fatia dos seus prêmios ${icon('premio',22)}</p>${x.up&&x.s&&x.s%7===0?`<p style="font-weight:800">${icon('protetor',26)} ${x.s} dias seguidos: você ganhou um protetor de ofensiva!</p>`:''}<button class="btn full" style="margin-top:24px" data-a="closesheet">Continuar</button></div></div>`;return}
+ if(S.sheet==='tour'){const i=S.tourI,t=TOUR[i];el.innerHTML=`<div class="sheet full"><div class="pn tour"><div class="row"><span class="sp"></span><button class="btn ghost sm" data-a="closesheet">Pular</button></div><div class="ill" style="background:${t[1]}">${t[0].startsWith('ic:')?icon(t[0].slice(3),86):t[0]}</div><h1>${esc(t[2].replace('{n}',me()?.apelido||me()?.nome||''))}</h1><p class="mut">${esc(t[3].replace('{n}',me()?.apelido||me()?.nome||'você'))}</p><div class="dotsT">${TOUR.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="row">${i?'<button class="btn ghost" data-a="tprev">Voltar</button>':''}<button class="btn sp" data-a="${i===TOUR.length-1?'closesheet':'tnext'}">${i===TOUR.length-1?'Começar a usar':'Próximo'}</button></div></div></div>`;return}
  if(S.sheet.ag){const it=S.sheet.ag;el.innerHTML=`<div class="sheet" data-a="bg"><div class="pn">${agForm(it)}</div></div>`;return}
  if(S.sheet.hab){const u=S.who,h=habs(u).concat(P(u).habitos||[]).find(x=>x.id===S.sheet.hab);if(!h){S.sheet=null;el.innerHTML='';return}const st=hstat(u,h);const tips=(DICAS[h.id]||[]).concat(DICAS.geral.slice(0,5));
-  el.innerHTML=`<div class="sheet" data-a="bg"><div class="pn"><h1>${esc(h.n)}</h1><p class="mut">${PIL[h.p].n} · ${esc(h.q)}</p><div class="kpis"><div class="kpi"><span>Ofensiva</span><b>${st.s}${h.meta<7?' sem':''}</b></div><div class="kpi"><span>30 dias</span><b>${Math.round(st.cons*100)}%</b></div><div class="kpi"><span>Nesta semana</span><b>${st.wk}/${h.meta}</b></div></div>
+  el.innerHTML=`<div class="sheet" data-a="bg"><div class="pn">${figImg(u,st.dT?(HFIG[h.id]||'feliz'):st.dY||!st.ever?(HFIG[h.id]||'neutro'):'triste','figside')}<h1>${habIc(h,34)} ${esc(h.n)}</h1><p class="mut">${PIL[h.p].n} · ${esc(h.q)}</p><div class="kpis"><div class="kpi"><span>Ofensiva</span><b>${st.s}${h.meta<7?' sem':''}</b></div><div class="kpi"><span>30 dias</span><b>${Math.round(st.cons*100)}%</b></div><div class="kpi"><span>Nesta semana</span><b>${st.wk}/${h.meta}</b></div></div>
   ${u===S.uid?`<label for="hmeta">Meta: vezes por semana</label><div class="row"><input id="hmeta" type="number" min="1" max="7" value="${h.meta}" style="width:90px"><button class="btn ghost sm" data-a="hmeta" data-id="${esc(h.id)}">Salvar meta</button><span class="sp"></span><button class="btn ghost sm" data-a="hoff" data-id="${esc(h.id)}">Pausar hábito</button></div>`:''}
   <h2>Como melhorar</h2>${tips.map(t=>`<div class="card" style="padding:12px"><b>${esc(t[0])}</b><p class="small" style="margin:4px 0 0">${esc(t[1])} <span class="mut">(${esc(t[2])})</span></p></div>`).join('')}<button class="btn full ghost" data-a="closesheet">Fechar</button></div></div>`;}
 }
