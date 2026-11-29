@@ -174,6 +174,18 @@ h2 .icn{width:28px;height:28px;margin:-4px 6px 0 0}
 .figrow img{width:104px;height:124px;object-fit:contain}
 .cele .figcele{display:block;width:200px;height:240px;margin:0 auto;object-fit:contain}
 .tour .ill img{width:86px;height:86px}
+.hlist .hrow{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)}.hlist .hrow:first-of-type{border-top:0}
+.hrow .hmain{flex:1;display:flex;align-items:center;gap:10px;background:none;border:0;padding:10px 0;text-align:left;min-height:56px}
+.hrow .ck{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--line);display:grid;place-items:center;flex:none;color:#fff}.hrow .ck svg{width:18px;height:18px}
+.hrow.y .ck{background:var(--ok);border-color:var(--ok)}.hrow.y b{text-decoration:line-through;opacity:.6}
+.hrow .hinfo{background:none;border:0;color:var(--mut);font-size:22px;font-weight:900;padding:6px 4px;min-width:32px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:8px}
+.hg{position:relative;border:2px solid var(--line);border-radius:16px;background:var(--card)}
+.hg.y{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,var(--card))}
+.hgm{width:100%;background:none;border:0;padding:12px 10px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-height:118px}
+.hgm b{font-size:15px;line-height:1.2;padding-right:18px}.hgm .small{font-size:12px;display:flex;align-items:center;gap:2px}
+.hgi{position:absolute;top:6px;right:4px;background:none;border:0;color:var(--mut);font-size:22px;font-weight:900;padding:2px 8px}
+.wkd{display:flex;gap:3px;margin-top:auto}.wkd i{width:12px;height:12px;border-radius:4px;background:var(--soft);display:block}.wkd i.y{background:var(--ok)}.wkd i.t{outline:2px solid var(--fire)}
 .figrel{width:84px;height:100px;object-fit:contain;flex:none}
 .fdot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px;font-weight:900;flex:none;vertical-align:middle}
 .fit{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:9px 0;text-align:left}
@@ -371,6 +383,26 @@ function prioridades(u){
  });
  return out.sort((a,b)=>a.n-b.n||a.st.cons-b.st.cons);
 }
+/* ---------- hoje: lista rápida por prioridade ---------- */
+const MINI={autocuidado:'5 min de skincare ou cabelo',treino:'Calçar o tênis e fazer 10 min',dieta:'A próxima refeição dentro da dieta',sono:'Celular fora do quarto, deitar até 23h',agua:'Encher a garrafa e deixar na mesa',igreja:'1 versículo e uma oração curta',meditacao:'1 minuto respirando fundo',estudo:'1 página ou 5 min de aula',oratoria:'Gravar 1 min explicando algo',hobby:'15 min de algo que você ama',musica:'Uma música boa, sem tela',relacao:'15 min a dois, sem celular',familia:'Mandar mensagem ou ligar',amigos:'Mandar um oi para alguém',trabalho:'25 min de foco na mesa, sem Reels',financas:'Anotar os gastos de hoje',esporte:'Testar algo novo esta semana'};
+function prioRank(u,id){const tr=P(u)?.tracos||[];let r=99;tr.forEach((t,i)=>{const x=IDENT.find(z=>z.id===t);if(x&&x.h.includes(id))r=Math.min(r,i)});return r}
+function hojeLista(u){const pr=prioridades(u);return habs(u).map(h=>{const st=hstat(u,h);return{h,st,p:pr.find(x=>x.h.id===h.id),semOk:h.meta<7&&st.wk>=h.meta}}).filter(x=>!x.semOk||x.st.dT)
+ .sort((a,b)=>(a.st.dT-b.st.dT)||((a.p?a.p.n:9)-(b.p?b.p.n:9))||(prioRank(u,a.h.id)-prioRank(u,b.h.id)))}
+function trMotivo(u,id){const tr=P(u)?.tracos||[],t=tr.find(t=>IDENT.find(z=>z.id===t)?.h.includes(id));return t?IDENT.find(z=>z.id===t).n:''}
+async function quickHab(id){const d=today(),k=S.uid+'_'+d,ex=cks(S.uid)[d]||{uid:S.uid,date:d,habitos:{},gastos:[],texto:'',em:new Date().toISOString()},hb={...(ex.habitos||{})},on=hb[id]!==true;if(on)hb[id]=true;else delete hb[id];
+ const doc={...ex,habitos:hb};(S.by[S.uid]=S.by[S.uid]||{})[d]=doc;render();await put('checkins',k,doc);if(on)toast('Feito! +5 XP');}
+function hojeRow(x,u){const h=x.h,dn=x.st.dT,mine=u===S.uid;return `<div class="hrow ${dn?'y':''}"><button class="hmain" data-a="${mine?'qh':'hab'}" data-id="${esc(h.id)}">${habIc(h,32)}<div class="sp"><b>${esc(h.n)}</b>${x.p&&!dn?` <span class="tag" style="background:${x.p.c}">${x.p.tag}</span>`:''}<div class="small mut">${dn?'feito hoje':esc(MINI[h.id]||h.q)}${h.meta<7&&!dn?` · ${x.st.wk}/${h.meta} na semana`:''}</div></div><span class="ck">${dn?I.check:''}</span></button><button class="hinfo" data-a="hab" data-id="${esc(h.id)}" aria-label="Detalhes de ${esc(h.n)}">›</button></div>`}
+function hojeView(){const u=S.uid,p=me(),l=hojeLista(u),pend=l.filter(x=>!x.st.dT),feitos=l.filter(x=>x.st.dT),tot=l.length,td=(p.todos||[]).filter(t=>!t.feito||t.feito===today()).sort((a,b)=>(!!a.feito-!!b.feito)||String(a.h||'99').localeCompare(String(b.h||'99'))),gh=gHoje(),gp=GT.filter(t=>t[2]===1&&!gh[t[0]]);
+ return `<div class="row" style="align-items:flex-end"><div class="sp"><h1>Hoje</h1><p class="mut" style="margin:0">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p></div>${figImg(u,pend.length?(new Date().getHours()<9?'cansado':'neutro'):'festa','figrel')}</div>
+ <div class="card" style="padding:12px 16px"><div class="row"><b class="sp">${feitos.length} de ${tot} feitos</b><span class="small mut">${pend.length?'faltam '+pend.length:'tudo feito! 🎉'}</span></div><div class="bar" style="margin-top:8px"><i style="width:${tot?feitos.length/tot*100:0}%;background:var(--ok)"></i></div></div>
+ ${nextBar()}
+ <h2>${icon('estrela',26)}Para fazer agora</h2><p class="small mut" style="margin-top:-4px">Na ordem das prioridades que você escolheu (${(p.tracos||[]).slice(0,3).map(t=>IDENT.find(z=>z.id===t)?.n.split(' ')[0].toLowerCase()).filter(Boolean).join(', ')}…). Um toque marca como feito.</p>
+ <div class="card hlist">${pend.map(x=>hojeRow(x,u)).join('')||'<p class="mut" style="margin:0">Nada pendente. Que dia!</p>'}</div>
+ <h2>${icon('feito',26)}Lembretes</h2><div class="card hlist">${td.map(t=>`<div class="hrow ${t.feito?'y':''}"><button class="hmain" data-a="tdok" data-id="${esc(t.id)}"><span class="sp"><b>${esc(t.t)}</b>${t.h||t.data!==today()?`<div class="small mut">${t.data&&t.data!==today()?fmtD(t.data)+' ':''}${t.h?esc(t.h):''}</div>`:''}</span><span class="ck">${t.feito?I.check:''}</span></button><button class="hinfo" data-a="tddel" data-id="${esc(t.id)}" aria-label="Apagar">✕</button></div>`).join('')}
+ <form id="ftodo" class="row" style="margin-top:${td.length?10:0}px"><input id="tdt" placeholder="Ex.: ligar pro contador, comprar areia" required style="flex:1;width:auto"><input id="tdh" type="time" style="width:110px"><button class="btn sm">Adicionar</button></form></div>
+ ${gp.length?`<h2>🐈 Forgato e Café</h2><div class="card hlist">${gp.map(t=>`<div class="hrow"><button class="hmain" data-a="gfiz" data-k="${t[0]}"><img src="fig/gatos/${t[0]}.webp" width="40" height="40" alt="" style="object-fit:contain"><b class="sp">${t[1]}</b><span class="ck"></span></button></div>`).join('')}</div>`:''}
+ <h2>${icon('nivel',26)}Agenda de hoje</h2><div class="card">${agList(u,dayIdx(),today(),true)}<p style="margin:10px 0 0"><button class="btn ghost sm" data-a="go" data-v="agenda">Agenda da semana</button></p></div>
+ ${feitos.length?`<details class="card"><summary><b>Feitos hoje (${feitos.length})</b></summary><div class="hlist" style="margin-top:8px">${feitos.map(x=>hojeRow(x,u)).join('')}</div></details>`:''}`};
 function dica(id,k){const l=DICAS[id]||[];const g=DICAS.geral;const all=l.concat(g);return all[(k||0)%all.length]}
 function rewProg(u,r){const m=cks(u);return Object.keys(m).filter(k=>k>r.desde&&done(m[k],r.h)).length}
 
@@ -442,8 +474,9 @@ function top(){
  <span class="stat">${icon('fogo',24,'Ofensiva')}${st.s}</span><span class="stat">${icon('xp',24,'XP')}${S.who?xp(S.who):0}</span>`;
 }
 function tabs(){
- const t=[['inicio','Início',I.home],['agenda','Agenda',I.cal],['checkin','Check-in',I.mic],['habitos','Hábitos',I.list],['financas','Finanças',I.coin]];
- $('#tabs').innerHTML=t.map(([v,n,ic])=>v==='checkin'?`<button class="tab mic ${S.view===v?'on':''}" data-a="go" data-v="${v}"><span class="b">${ic}</span>${n}</button>`:`<button class="tab ${S.view===v?'on':''}" data-a="go" data-v="${v}">${ic}${n}</button>`).join('');
+ const t=[['inicio','Início',I.home],['hoje','Hoje',I.bell],['checkin','Check-in',I.mic],['habitos','Hábitos',I.list],['financas','Finanças',I.coin]];
+ const on=v=>S.view===v||(v==='hoje'&&S.view==='agenda');
+ $('#tabs').innerHTML=t.map(([v,n,ic])=>v==='checkin'?`<button class="tab mic ${on(v)?'on':''}" data-a="go" data-v="${v}"><span class="b">${ic}</span>${n}</button>`:`<button class="tab ${on(v)?'on':''}" data-a="go" data-v="${v}">${ic}${n}</button>`).join('');
 }
 function weekRow(u){
  const st=streak(u),m=cks(u),w=wkStart(parse(today()));
@@ -459,7 +492,7 @@ function calendar(u){
 }
 
 /* ---------- telas ---------- */
-const V={};
+const V={};V.hoje=hojeView;
 V.inicio=()=>{
  const u=S.who;if(u!==S.uid)return parceiroHTML(u);
  const p=P(u),st=streak(u),mine=true,pr=prioridades(u);
@@ -470,7 +503,7 @@ V.inicio=()=>{
  <div class="small meta" style="opacity:.95">${icon('recorde',18)} Recorde ${st.b} · ${icon('protetor',18)} ${st.f} protetor${st.f===1?'':'es'} · ${icon(Math.floor(xp(u)/300)+1>=10?'coroa':'nivel',18)} nível ${Math.floor(xp(u)/300)+1}</div>${weekRow(u)}
  ${mine?(st.doneT?`<p style="margin:14px 0 0;font-weight:800">Check-in de hoje feito. Volte amanhã para manter o fogo.</p>`:`<button class="btn full" style="margin-top:14px;background:#fff;color:var(--fire);box-shadow:0 4px 0 #ffd2b8" data-a="go" data-v="checkin">${I.mic.replace('<svg','<svg width="22" height="22"')}Fazer o check-in de hoje</button>`):''}</div>
  ${recadosCard()}${agoraCard()}${nosCard()}${gatosCard()}
- <h2>Prioridade de hoje</h2><div class="card">${figImg(u,pr.length?['bravo','triste','ansioso','surpreso'][pr[0].n]:'meditando','figside')}${pr.length?pr.slice(0,5).map((x,i)=>{const d=dica(x.h.id,new Date().getDate()+i);return `<div class="pri">${habIc(x.h,30)}<div class="sp"><div class="row" style="gap:6px"><b>${esc(x.h.n)}</b><span class="tag" style="background:${x.c}">${x.tag}</span></div><p class="small" style="margin:4px 0">${esc(x.txt)}</p><p class="small mut" style="margin:0"><b>${esc(d[0])}:</b> ${esc(d[1])} <i>(${esc(d[2])})</i></p></div></div>`}).join(''):`<p class="mut" style="margin:0">${Object.keys(cks(u)).length?'Nada em risco agora. Mantenha o ritmo.':'Faça o primeiro check-in e eu começo a apontar onde focar.'}</p>`}
+ <h2>Prioridade de hoje</h2><div class="card hlist">${figImg(u,pr.length?['bravo','triste','ansioso','surpreso'][pr[0].n]:'meditando','figside')}${(()=>{const l=hojeLista(u).filter(x=>!x.st.dT).slice(0,3);return l.length?l.map(x=>hojeRow(x,u)).join(''):'<p class="mut" style="margin:0">Tudo feito por hoje. Mantenha o ritmo!</p>'})()}<p style="margin:10px 0 0;clear:both"><button class="btn sm" data-a="go" data-v="hoje">Ver tudo de hoje</button></p>
  ${mine?`<div style="margin-top:12px"><button class="btn ghost sm" data-a="coach" ${S.busy.coach?'disabled':''}>${S.busy.coach?'Pensando…':'Plano personalizado com Claude'}</button></div>${p.plano?`<div class="ai" style="margin-top:10px">${esc(p.plano)}</div><p class="small mut" style="margin-top:6px">Gerado em ${esc(p.planoEm||'')}</p>`:''}`:''}</div>
  ${premiosHTML(u)}
  ${ident.length?`<h2>Quem ${mine?'estou me tornando':esc(p.nome)+' está se tornando'}</h2><div class="card">${ident.map(f=>`<p style="font-weight:800">${esc(f)}</p>`).join('')}</div>`:''}
@@ -483,9 +516,9 @@ V.habitos=()=>{
  if(S.habTab==='rel')return seg+V.relatorios();
  if(S.habTab==='perfil'&&mine)return seg+perfilHTML();
  const off=hs.filter(h=>!h.on);
- return seg+`<h1>Hábitos</h1><p class="mut">Ofensiva de cada hábito, últimos 14 dias e consistência em 30 dias. Toque para ver dicas.</p>
- ${Object.keys(PIL).map(k=>{const l=habs(u).filter(h=>h.p===k);if(!l.length)return '';return `<h2 style="color:${PIL[k].c}">${PIL[k].n}</h2><div class="card" style="padding-top:4px;padding-bottom:4px">${l.map((h,i)=>{const st=hstat(u,h),m=cks(u),t=parse(today());
-  return `<button class="hab" data-a="hab" data-id="${esc(h.id)}" style="${i===0?'border-top:0':''}"><span class="stat" style="font-size:15px;color:${st.s?'var(--fire)':'var(--mut)'}">${st.s?icon('fogo',22):I.flameW}${st.s}${h.meta<7?'s':''}</span><div>${habIc(h,22)} <b>${esc(h.n)}</b> <span class="small mut">${h.meta>=7?'todo dia':h.meta+'x por semana · '+st.wk+'/'+h.meta+' nesta'}</span><div class="dots">${Array.from({length:14},(_,j)=>{const ck=m[ymd(addD(t,j-13))];return `<i class="${done(ck,h.id)?'y':ck&&ck.habitos&&ck.habitos[h.id]===false?'n':''}"></i>`}).join('')}</div></div><b style="color:${st.cons>=.8?'var(--ok)':st.cons<.5?'var(--bad)':'var(--ink)'}">${Math.round(st.cons*100)}%</b></button>`}).join('')}</div>`}).join('')}
+ return seg+`<h1>Hábitos</h1><p class="mut">${mine?'Um toque marca o de hoje. A setinha abre dicas, meta e pausa.':'Hábitos de '+esc(p.nome)+' hoje.'}</p>${mine&&habs(u).length>8?`<div class="note">Você tem ${habs(u).length} hábitos ativos. Para ficar leve, pause os que não são prioridade agora (setinha › Pausar). Comece com 5 a 7.</div>`:''}
+ ${Object.keys(PIL).sort((a,b)=>Math.min(99,...habs(u).filter(h=>h.p===a).map(h=>prioRank(u,h.id)))-Math.min(99,...habs(u).filter(h=>h.p===b).map(h=>prioRank(u,h.id)))).map(k=>{const l=habs(u).filter(h=>h.p===k).sort((a,b)=>prioRank(u,a.id)-prioRank(u,b.id));if(!l.length)return '';return `<h3 style="color:${PIL[k].c};margin:16px 0 8px">${PIL[k].n}</h3><div class="hgrid">${l.map(h=>{const st=hstat(u,h),m=cks(u),w=wkStart(parse(today()));
+  return `<div class="hg ${st.dT?'y':''}"><button class="hgm" data-a="${mine?'qh':'hab'}" data-id="${esc(h.id)}">${habIc(h,34)}<b>${esc(h.n)}</b><span class="small mut">${st.s?icon('fogo',16)+st.s+(h.meta<7?' sem':'')+' · ':''}${h.meta<7?st.wk+'/'+h.meta+' na semana':'todo dia'}</span><span class="wkd">${Array.from({length:7},(_,j)=>{const ck=m[ymd(addD(w,j))];return `<i class="${done(ck,h.id)?'y':ymd(addD(w,j))===today()?'t':''}"></i>`}).join('')}</span></button><button class="hgi" data-a="hab" data-id="${esc(h.id)}" aria-label="Detalhes de ${esc(h.n)}">›</button></div>`}).join('')}</div>`}).join('')}
  ${mine?`<h2>Prêmios</h2><div class="card">${(p.recompensas||[]).map(r=>{const n=rewProg(u,r);return `<div class="row" style="padding:6px 0"><div class="sp"><b>${esc(r.premio)}</b><div class="small mut">${esc(CAT.find(c=>c.id===r.h)?.n||r.h)} · ${n}/${r.alvo} dias · resgatado ${(r.resgates||[]).length}x</div></div><button class="del" data-a="delrew" data-id="${esc(r.id)}" aria-label="Remover">✕</button></div>`}).join('')||'<p class="mut">Nenhum prêmio ainda.</p>'}
  <form id="frew"><label for="rh">Hábito</label><select id="rh">${habs(u).map(h=>`<option value="${esc(h.id)}">${esc(h.n)}</option>`).join('')}</select><div class="gr2"><div><label for="ra">Dias concluídos</label><input id="ra" type="number" min="1" max="365" value="7" required></div><div><label for="rp">Prêmio</label><input id="rp" placeholder="Ex.: lanche livre" required></div></div><button class="btn sm" style="margin-top:10px">Adicionar prêmio</button></form></div>
  <h2>Adicionar hábito</h2><div class="card">${off.length?`<div class="tr" style="margin-bottom:12px">${off.map(h=>`<button data-a="hon" data-id="${esc(h.id)}">+ ${esc(h.n)}</button>`).join('')}</div>`:''}
@@ -1021,6 +1054,9 @@ const A={
  claim:async e=>{const p=me();await put('perfis',S.uid,{...p,recompensas:p.recompensas.map(r=>r.id===e.id?{...r,desde:today(),resgates:(r.resgates||[]).concat(today())}:r)});toast('Aproveite! +50 XP. Um novo ciclo começa amanhã.')},
  delrew:async e=>{const p=me();await put('perfis',S.uid,{...p,recompensas:p.recompensas.filter(r=>r.id!==e.id)})},
  coach:()=>coach(),
+ qh:e=>quickHab(e.id),
+ tdok:async e=>{const p=me();await put('perfis',S.uid,{...p,todos:(p.todos||[]).map(t=>t.id===e.id?{...t,feito:t.feito?null:today()}:t)})},
+ tddel:async e=>{const p=me();await put('perfis',S.uid,{...p,todos:(p.todos||[]).filter(t=>t.id!==e.id)})},
  gfiz:async e=>{const id='d_'+today(),cur={...((S.gatos||{})[id]||{})},d=new Date();if(cur[e.k]){if(cur[e.k].u!==S.uid){toast('Já feito por '+nome(cur[e.k].u));return}delete cur[e.k]}else cur[e.k]={u:S.uid,h:pad(d.getHours())+':'+pad(d.getMinutes())};await put('gatos',id,cur);if(cur[e.k])toast('Forgato e Café agradecem! 🐾')},
  ftab:e=>{F2().tab=e.t;F2().filtro=null;render()},
  foff:e=>{const f=F2();f.off=e.d==='0'?0:f.off+(+e.d);render()},
@@ -1082,6 +1118,7 @@ document.addEventListener('change',async ev=>{const inp=ev.target;if(!inp.datase
  catch(e){toast('Não consegui enviar ('+(e&&e.code||'erro')+')')}});
 document.addEventListener('submit',ev=>{ev.preventDefault();const id=ev.target.id,v=s=>$(s).value;
  const f=S.fin||{itens:[],saldo:0,taxa:0.8,metas:[]};
+ if(id==='ftodo'){const p=me(),t=v('#tdt').trim();if(t)put('perfis',S.uid,{...p,todos:(p.todos||[]).filter(x=>!x.feito||x.feito>=ymd(addD(new Date(),-7))).concat({id:uid6(),t:t.slice(0,120),h:v('#tdh')||'',data:today(),feito:null})}).then(()=>toast('Lembrete adicionado'))}
  if(id==='ffm')fSave();
  if(id==='fprev'){const c=fcfg();putCfg({prev:c.prev.concat({n:v('#fpn').trim(),v:+v('#fpv')||0})})}
  if(id==='fdias')putCfg({dias:Math.max(28,Math.min(31,+v('#fdv')||31)),verde:+v('#fvd')||0});
