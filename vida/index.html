@@ -650,7 +650,7 @@ async function relai(key){
 
 /* ---------- figurinhas ---------- */
 const SLOTS=[['neutro','Normal'],['feliz','Feliz'],['triste','Triste'],['bravo','Bravo'],['amor','Apaixonado'],['surpreso','Surpreso'],['ansioso','Ansioso'],['rindo','Rindo'],['orgulho','Orgulhoso'],['cansado','Cansado'],['dormindo','Dormindo'],['doente','Doente'],['meditando','Meditando'],['treino','Treinando'],['corrida','Correndo'],['festa','Comemorando'],['dieta','Dieta'],['agua','Bebendo água'],['estudo','Estudando'],['economia','Economizando']];
-const CSLOTS=[['juntos','Nós dois'],['juntosTreino','Treinando juntos'],['juntosFesta','Comemorando juntos'],['juntosAmor','Apaixonados'],['juntosCozinha','Cozinhando juntos'],['juntosFilme','Noite de filme']];
+const CSLOTS=[['juntos','Nós dois'],['juntosTreino','Treinando juntos'],['juntosFesta','Comemorando juntos'],['juntosAmor','Apaixonados'],['juntosCozinha','Cozinhando juntos'],['juntosFilme','Noite de filme'],['juntosDormindo','Dormindo'],['juntosBriga','Brigadinha'],['juntosPazes','Fazendo as pazes'],['juntosEconomia','Economizando juntos'],['juntosViagem','Viajando'],['juntosFe','Orando juntos']];
 const HEADS=new Set(['neutro','feliz','triste','bravo','amor','surpreso','ansioso','rindo','orgulho','cansado']);
 /* figurinha de cada hábito (tela do hábito) */
 const HFIG={treino:'treino',esporte:'corrida',dieta:'dieta',agua:'agua',sono:'dormindo',meditacao:'meditando',igreja:'meditando',estudo:'estudo',trabalho:'estudo',oratoria:'surpreso',financas:'economia',relacao:'amor',autocuidado:'orgulho',amigos:'rindo',familia:'feliz',hobby:'feliz',musica:'rindo'};
@@ -670,13 +670,19 @@ function heroSlot(u){const st=streak(u),hr=new Date().getHours(),hm=humorHoje(u)
  if(st.doneT)return hr>=22?'dormindo':st.s&&st.s%7===0?'orgulho':'feliz';
  return hr>=21?'ansioso':hr<9?'cansado':'neutro'}
 function casalURL(k){if(okURL(S.casal[k]))return S.casal[k];const s=Object.keys(S.perfis).map(figSet);return s.includes('kawan')&&s.includes('iza')?`fig/casal/${k}.webp`:okURL(S.casal.juntos)?S.casal.juntos:''}
-function casalSlot(){const ids=Object.keys(S.perfis),t=today(),hr=new Date().getHours();
+function casalSlot(){const ids=Object.keys(S.perfis),t=today(),y=ymd(addD(new Date(),-1)),hr=new Date().getHours();
  const all=f=>ids.length>1&&ids.every(u=>f(cks(u)[t]));
+ const any=id=>ids.some(u=>done(cks(u)[t],id));
+ if(ids.some(u=>{const h=humorHoje(u);return h&&h.n<=2}))return 'juntosBriga';
  if(all(c=>done(c,'treino')))return 'juntosTreino';
- if(ids.some(u=>done(cks(u)[t],'relacao')))return 'juntosAmor';
+ if(any('relacao'))return 'juntosAmor';
+ if(all(c=>!!c)&&ids.some(u=>!cks(u)[y]))return 'juntosPazes';
+ if(any('igreja'))return 'juntosFe';
  if(all(c=>done(c,'dieta')))return 'juntosCozinha';
+ if(all(c=>done(c,'financas')))return 'juntosEconomia';
+ if(any('esporte'))return 'juntosViagem';
  if(all(c=>!!c))return 'juntosFesta';
- return hr>=19?'juntosFilme':'juntos'}
+ return hr>=22||hr<5?'juntosDormindo':hr>=19?'juntosFilme':'juntos'}
 function perfilHTML(){const p=me(),ps=parc();
  return `<h1>Perfil</h1>
  <h2>Suas figurinhas</h2><p class="mut small">Elas mudam sozinhas pelo app: no topo, na ofensiva, no humor, em cada hábito, nos prêmios, nas finanças e na comemoração. Toque numa para trocar pela sua própria imagem.</p>
@@ -698,7 +704,7 @@ const TOUR=[
  ['ic:premio','var(--corpo)','Hábitos e prêmios','Cada hábito tem ofensiva própria. Cada dia cumprido vale uma fatia do prêmio: 7 dias de dieta liberam o lanche, 30 de treino o tênis novo.'],
  [I.chart,'var(--alma)','Prioridade e relatórios','O app aponta o que está em risco (nunca falhe 2 vezes) com dicas de Hábitos Atômicos e O Poder do Hábito. Em Hábitos › Relatórios tem a semana e o mês.'],
  ['ic:cofrinho','var(--fin)','Finanças do casal','Plano mensal, divisão das contas pela renda de cada um e quanto vocês terão em 1, 3 e 5 anos.'],
- ['ic:estrela','var(--fire)','Suas figurinhas','Vocês viraram desenho! São 20 figurinhas de cada um e 6 do casal, que mudam com o humor, a hora do dia, cada hábito, os prêmios e as comemorações. Em Hábitos › Perfil dá para ver e trocar todas.']
+ ['ic:estrela','var(--fire)','Suas figurinhas','Vocês viraram desenho! São 20 figurinhas de cada um e 12 do casal, que mudam com o humor, a hora do dia, cada hábito, os prêmios e as comemorações. Em Hábitos › Perfil dá para ver e trocar todas.']
 ];
 
 /* ---------- agenda ---------- */
