@@ -383,7 +383,8 @@ const parc=()=>Object.keys(S.perfis).filter(u=>u!==S.uid);
 function humorHoje(u){const a=P(u)?.agora;if(a&&a.d===today())return{n:a.n,h:a.h};const c=cks(u)[today()];return c&&c.humor?{n:c.humor}:null}
 const REACT={carinho:['Mandar carinho','te mandou um carinho'],orgulho:['Orgulho de você','está com orgulho de você'],forca:['Mandar força','mandou força pra você'],lembra:['Lembrar do check-in','te lembrou de fazer o check-in']};
 const AJUDA={dieta:n=>`${n} está firme na dieta: evite oferecer besteira hoje e proponha uma refeição saudável juntos.`,treino:n=>`Chame ${n} para treinar junto ou lembre do horário do treino.`,sono:()=>'Combinem de largar as telas mais cedo hoje.',meditacao:n=>`Garanta 10 minutos de silêncio para ${n} meditar.`,igreja:n=>`Convide ${n} para orar ou ir à igreja juntos.`,estudo:n=>`Respeite o horário de estudo de ${n} hoje.`,relacao:()=>'Planejem um momento a dois hoje, sem celular.',agua:n=>`Deixe uma garrafa de água perto de ${n}.`,autocuidado:n=>`Elogie e incentive o momento de autocuidado de ${n}.`,financas:n=>`Ajude ${n} a anotar os gastos de hoje.`};
-function ajudas(u){const n=nome(u),out=[],h=humorHoje(u);if(h&&h.n<=2)out.push(`O humor de ${n} está baixo hoje: um carinho ou uma conversa faz diferença.`);prioridades(u).forEach(x=>{const f=AJUDA[x.h.id];out.push(f?f(n):`Pergunte a ${n} como você pode ajudar com ${x.h.n.toLowerCase()}.`)});if(!streak(u).doneT&&new Date().getHours()>=20)out.push(`${n} ainda não fez o check-in de hoje: que tal lembrar com carinho?`);return out}
+function ajudas(u){const n=nome(u),out=[],h=humorHoje(u);if(h&&h.n<=2)out.push(`O humor de ${n} está baixo hoje: um carinho ou uma conversa faz diferença.`);prioridades(u).forEach(x=>{const f=AJUDA[x.h.id];out.push(f?f(n):`Pergunte a ${n} como você pode ajudar com ${x.h.n.toLowerCase()}.`)});{const gh=gHoje(),gp=GT.filter(t=>t[2]===1&&!gh[t[0]]);if(gp.length&&new Date().getHours()>=17)out.push(`Forgato e Café ainda estão sem: ${gp.map(t=>t[1].toLowerCase()).join(', ')}. Que tal fazer juntos?`)}
+ if(!streak(u).doneT&&new Date().getHours()>=20)out.push(`${n} ainda não fez o check-in de hoje: que tal lembrar com carinho?`);return out}
 function reactBtns(u,all){return Object.entries(REACT).slice(0,all?4:3).map(([k,v])=>`<button class="btn ghost sm" data-a="react" data-u="${esc(u)}" data-t="${k}">${v[0]}</button>`).join('')}
 function moodPick(sel,act){return `<div class="moods">${[1,2,3,4,5].map(n=>`<button data-a="${act}" data-n="${n}" class="${sel===n?'on':''}" aria-label="${MOOD[n][0]}">${faceOrFig(S.uid,n,48)}<span>${MOOD[n][0]}</span></button>`).join('')}</div>`}
 function agoraCard(){const a=humorHoje(S.uid),ps=parc();return `<div class="card"><div class="row"><h3 class="sp" style="margin:0">Como você está agora?</h3>${a?`<span class="small mut">${MOOD[a.n][0]}${a.h?' às '+a.h:''}</span>`:''}</div>${moodPick(a&&a.n,'agora')}<p class="small mut" style="margin:6px 0 0">${ps.length?esc(ps.map(nome).join(' e '))+' vê isso no resumo do casal.':'Seu par vê isso quando entrar.'}</p></div>`}
@@ -397,6 +398,21 @@ function nosCard(){const ps=parc();
   const ag=agDia(u,dayIdx()),nx=ag.find(x=>(x.fim||addMin(x.ini,30))>nowHM());
   return `<div class="card"><div class="row">${faceOrFig(u,h&&h.n,48)}<div class="sp"><b style="font-size:18px">${esc(nome(u))}</b><div class="small mut">${h?MOOD[h.n][0]+(h.h?' às '+h.h:''):'humor ainda não marcado'} · ${st.doneT?'check-in feito':'sem check-in hoje'}</div></div><span class="stat">${icon('fogo',24,'Ofensiva')}${st.s}</span></div>${chips?`<div class="row" style="gap:6px;margin-top:10px">${chips}</div>`:''}${nx?`<p class="small" style="margin:10px 0 0"><b>Agora/próximo:</b> ${esc(nx.ini)} ${esc(nx.t)}</p>`:''}${aj.length?`<p class="small" style="margin:10px 0 0"><b>Como ajudar:</b> ${esc(aj[0])}</p>`:''}<div class="row" style="margin-top:12px"><button class="btn sm" data-a="who" data-u="${esc(u)}">Ver resumo completo</button>${reactBtns(u)}</div></div>`}).join('');
 }
+/* ---------- gatinhos (Forgato e Café) ---------- */
+const GT=[['areia','Limpar a caixa de areia',1],['racao','Ração do Forgato e da Café',1],['agua','Água fresquinha',1],['brincar','Brincar 10 minutos',1],['escovar','Escovar os pelos',3],['unhas','Cortar as unhas',14],['remedio','Vermífugo / remédio',90],['vet','Consulta no veterinário',365]];
+const gHoje=()=>(S.gatos||{})['d_'+today()]||{};
+function gLast(k){const ds=Object.keys(S.gatos||{}).filter(id=>id.startsWith('d_')&&S.gatos[id][k]).sort();return ds.length?ds[ds.length-1].slice(2):null}
+function gStat(t){const l=gLast(t[0]);if(!l)return{due:true,n:null};const n=Math.round((parse(today())-parse(l))/864e5);return{due:n>=t[2],n}}
+function gatosCard(){const h=gHoje(),hr=new Date().getHours(),daily=GT.filter(t=>t[2]===1),pend=GT.filter(t=>!h[t[0]]&&gStat(t).due);
+ const allD=daily.every(t=>h[t[0]]),nada=!GT.some(t=>h[t[0]]);
+ const fig=allD?'soneca':nada&&hr>=18?'arte':(pend[0]||GT[0])[0];
+ const now=new Date(),[y,m]=[now.getFullYear(),now.getMonth()+1];let gasto=0;try{gasto=monthItems(y,m).filter(x=>/gat/i.test(x.tag||'')).reduce((a,x)=>a+x.v,0)}catch(e){}
+ const rows=GT.filter(t=>t[2]===1||h[t[0]]||gStat(t).due),ok=GT.filter(t=>t[2]>1&&!h[t[0]]&&!gStat(t).due);
+ return `<h2>🐈 Forgato e Café</h2><div class="card"><img class="juntos" src="fig/gatos/${fig}.webp" alt="">
+ <p class="small mut" style="margin:0 0 6px">${allD?'Tudo feito hoje! Agora é soneca.':nada&&hr>=18?'Ninguém cuidou dos gatinhos ainda hoje… eles já estão aprontando.':`Faltam ${pend.length} cuidado${pend.length===1?'':'s'} hoje.`}</p>
+ ${rows.map(t=>{const d=h[t[0]],st=gStat(t);return `<button class="fit" data-a="gfiz" data-k="${t[0]}"><img src="fig/gatos/${t[0]}.webp" width="44" height="44" alt="" style="object-fit:contain;flex:none"><div class="sp" style="text-align:left"><b>${t[1]}</b><div class="small mut">${d?'feito por '+esc(nome(d.u))+' às '+esc(d.h):t[2]>1?(st.n===null?'ainda não registrado':`há ${st.n} dias · a cada ${t[2]} dias`):'hoje'}</div></div>${d?avatar(d.u,'feliz',30)+icon('feito',24,'feito'):'<span class="pill">Fiz</span>'}</button>`}).join('')}
+ ${ok.length?`<p class="small mut" style="margin:8px 0 0">Em dia: ${ok.map(t=>t[1].toLowerCase()+' (há '+gStat(t).n+' dia'+(gStat(t).n===1?'':'s')+')').join(', ')}.</p>`:''}
+ <p class="small" style="margin:8px 0 0">${icon('cofrinho',20)} Gasto com eles em ${MESL[m-1]}: <b>${brc(gasto)}</b></p></div>`}
 function premiosHTML(u){const p=P(u),mine=u===S.uid;if(!(p.recompensas||[]).length)return '';return `<h2>${icon('premio',28)}Prêmios em andamento</h2><div class="card">${p.recompensas.map(r=>{const n=rewProg(u,r),h=CAT.find(c=>c.id===r.h);return `<div class="rew" style="margin-bottom:10px">${ring(n,r.alvo,PIL[h?.p||'corpo'].c,Math.min(n,r.alvo)+'/'+r.alvo)}<div class="sp"><b>${esc(r.premio)}</b><div class="small mut">${h?habIc(h,18)+' ':''}${esc(h?.n||r.h)} ·${n>=r.alvo?'liberado!':'faltam '+(r.alvo-n)+' dias'}</div>${n>=r.alvo&&mine?`<button class="btn green sm" style="margin-top:6px" data-a="claim" data-id="${esc(r.id)}">Resgatar prêmio</button>`:''}</div></div>`}).join('')}</div>`}
 function parceiroHTML(u){const p=P(u),st=streak(u),h=humorHoje(u),m=cks(u),t=parse(today()),sh=p.compartilhar?.resumo!==false;
  const last=Object.values(m).sort((a,b)=>b.date.localeCompare(a.date))[0],aj=ajudas(u);
@@ -453,7 +469,7 @@ V.inicio=()=>{
  ${nextBar()}<div class="card hero">${figImg(u,heroSlot(u),'figbig')||flameBig}<div class="big">${icon('fogo',50)}${st.s}</div><div style="font-weight:900;font-size:18px">dias de ofensiva</div>
  <div class="small meta" style="opacity:.95">${icon('recorde',18)} Recorde ${st.b} · ${icon('protetor',18)} ${st.f} protetor${st.f===1?'':'es'} · ${icon(Math.floor(xp(u)/300)+1>=10?'coroa':'nivel',18)} nível ${Math.floor(xp(u)/300)+1}</div>${weekRow(u)}
  ${mine?(st.doneT?`<p style="margin:14px 0 0;font-weight:800">Check-in de hoje feito. Volte amanhã para manter o fogo.</p>`:`<button class="btn full" style="margin-top:14px;background:#fff;color:var(--fire);box-shadow:0 4px 0 #ffd2b8" data-a="go" data-v="checkin">${I.mic.replace('<svg','<svg width="22" height="22"')}Fazer o check-in de hoje</button>`):''}</div>
- ${recadosCard()}${agoraCard()}${nosCard()}
+ ${recadosCard()}${agoraCard()}${nosCard()}${gatosCard()}
  <h2>Prioridade de hoje</h2><div class="card">${figImg(u,pr.length?['bravo','triste','ansioso','surpreso'][pr[0].n]:'meditando','figside')}${pr.length?pr.slice(0,5).map((x,i)=>{const d=dica(x.h.id,new Date().getDate()+i);return `<div class="pri">${habIc(x.h,30)}<div class="sp"><div class="row" style="gap:6px"><b>${esc(x.h.n)}</b><span class="tag" style="background:${x.c}">${x.tag}</span></div><p class="small" style="margin:4px 0">${esc(x.txt)}</p><p class="small mut" style="margin:0"><b>${esc(d[0])}:</b> ${esc(d[1])} <i>(${esc(d[2])})</i></p></div></div>`}).join(''):`<p class="mut" style="margin:0">${Object.keys(cks(u)).length?'Nada em risco agora. Mantenha o ritmo.':'Faça o primeiro check-in e eu começo a apontar onde focar.'}</p>`}
  ${mine?`<div style="margin-top:12px"><button class="btn ghost sm" data-a="coach" ${S.busy.coach?'disabled':''}>${S.busy.coach?'Pensando…':'Plano personalizado com Claude'}</button></div>${p.plano?`<div class="ai" style="margin-top:10px">${esc(p.plano)}</div><p class="small mut" style="margin-top:6px">Gerado em ${esc(p.planoEm||'')}</p>`:''}`:''}</div>
  ${premiosHTML(u)}
@@ -840,6 +856,7 @@ const TOUR=[
  ['ic:premio','var(--corpo)','Hábitos e prêmios','Cada hábito tem ofensiva própria. Cada dia cumprido vale uma fatia do prêmio: 7 dias de dieta liberam o lanche, 30 de treino o tênis novo.'],
  [I.chart,'var(--alma)','Prioridade e relatórios','O app aponta o que está em risco (nunca falhe 2 vezes) com dicas de Hábitos Atômicos e O Poder do Hábito. Em Hábitos › Relatórios tem a semana e o mês.'],
  ['ic:cofrinho','var(--fin)','Finanças do casal','Plano mensal, divisão das contas pela renda de cada um e quanto vocês terão em 1, 3 e 5 anos.'],
+ ['fig/gatos/brincar.webp','var(--social)','Forgato e Café','No Início tem o cartão dos gatinhos: caixa de areia, ração, água, brincar, escovar, unhas, remédio e veterinário. Toque em “Fiz” e o outro vê quem cuidou e a que horas.'],
  ['ic:estrela','var(--fire)','Suas figurinhas','Vocês viraram desenho! São 20 figurinhas de cada um e 12 do casal, que mudam com o humor, a hora do dia, cada hábito, os prêmios e as comemorações. Em Hábitos › Perfil dá para ver e trocar todas.']
 ];
 
@@ -966,7 +983,7 @@ function renderSheet(){
  if(!S.sheet){el.innerHTML='';return}
  if(S.sheet==='onb'){el.innerHTML=`<div class="sheet full"><div class="pn">${onbHTML()}</div></div>`;return}
  if(S.sheet.cele){const x=S.sheet;el.innerHTML=`<div class="sheet full"><div class="pn cele">${figImg(S.uid,x.up&&x.s&&x.s%7===0?'orgulho':'festa','figcele')||flameBig.replace('class="flame"','')}<div class="big">${icon('fogo',60)}${x.s}</div><h1>${x.up?'Ofensiva aumentou!':'Check-in salvo!'}</h1><p class="mut">${icon('xp',22)} +${x.xp} XP · cada dia conta como mais uma fatia dos seus prêmios ${icon('premio',22)}</p>${x.up&&x.s&&x.s%7===0?`<p style="font-weight:800">${icon('protetor',26)} ${x.s} dias seguidos: você ganhou um protetor de ofensiva!</p>`:''}<button class="btn full" style="margin-top:24px" data-a="closesheet">Continuar</button></div></div>`;return}
- if(S.sheet==='tour'){const i=S.tourI,t=TOUR[i];el.innerHTML=`<div class="sheet full"><div class="pn tour"><div class="row"><span class="sp"></span><button class="btn ghost sm" data-a="closesheet">Pular</button></div><div class="ill" style="background:${t[1]}">${t[0].startsWith('ic:')?icon(t[0].slice(3),86):t[0]}</div><h1>${esc(t[2].replace('{n}',me()?.apelido||me()?.nome||''))}</h1><p class="mut">${esc(t[3].replace('{n}',me()?.apelido||me()?.nome||'você'))}</p><div class="dotsT">${TOUR.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="row">${i?'<button class="btn ghost" data-a="tprev">Voltar</button>':''}<button class="btn sp" data-a="${i===TOUR.length-1?'closesheet':'tnext'}">${i===TOUR.length-1?'Começar a usar':'Próximo'}</button></div></div></div>`;return}
+ if(S.sheet==='tour'){const i=S.tourI,t=TOUR[i];el.innerHTML=`<div class="sheet full"><div class="pn tour"><div class="row"><span class="sp"></span><button class="btn ghost sm" data-a="closesheet">Pular</button></div><div class="ill" style="background:${t[1]}">${t[0].startsWith('ic:')?icon(t[0].slice(3),86):t[0].startsWith('fig/')?`<img src="${t[0]}" alt="" style="width:110px;height:110px;object-fit:contain">`:t[0]}</div><h1>${esc(t[2].replace('{n}',me()?.apelido||me()?.nome||''))}</h1><p class="mut">${esc(t[3].replace('{n}',me()?.apelido||me()?.nome||'você'))}</p><div class="dotsT">${TOUR.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="row">${i?'<button class="btn ghost" data-a="tprev">Voltar</button>':''}<button class="btn sp" data-a="${i===TOUR.length-1?'closesheet':'tnext'}">${i===TOUR.length-1?'Começar a usar':'Próximo'}</button></div></div></div>`;return}
  if(S.sheet.ag){const it=S.sheet.ag;el.innerHTML=`<div class="sheet" data-a="bg"><div class="pn">${agForm(it)}</div></div>`;return}
  if(S.sheet.ff){el.innerHTML=`<div class="sheet" data-a="bg"><div class="pn">${fForm(S.sheet.ff)}</div></div>`;return}
  if(S.sheet.fday){el.innerHTML=`<div class="sheet" data-a="bg"><div class="pn">${fDayHTML(S.sheet.fday)}</div></div>`;return}
@@ -1004,6 +1021,7 @@ const A={
  claim:async e=>{const p=me();await put('perfis',S.uid,{...p,recompensas:p.recompensas.map(r=>r.id===e.id?{...r,desde:today(),resgates:(r.resgates||[]).concat(today())}:r)});toast('Aproveite! +50 XP. Um novo ciclo começa amanhã.')},
  delrew:async e=>{const p=me();await put('perfis',S.uid,{...p,recompensas:p.recompensas.filter(r=>r.id!==e.id)})},
  coach:()=>coach(),
+ gfiz:async e=>{const id='d_'+today(),cur={...((S.gatos||{})[id]||{})},d=new Date();if(cur[e.k]){if(cur[e.k].u!==S.uid){toast('Já feito por '+nome(cur[e.k].u));return}delete cur[e.k]}else cur[e.k]={u:S.uid,h:pad(d.getHours())+':'+pad(d.getMinutes())};await put('gatos',id,cur);if(cur[e.k])toast('Forgato e Café agradecem! 🐾')},
  ftab:e=>{F2().tab=e.t;F2().filtro=null;render()},
  foff:e=>{const f=F2();f.off=e.d==='0'?0:f.off+(+e.d);render()},
  ffil:e=>{F2().filtro=e.t||null;render()},
@@ -1093,7 +1111,8 @@ async function boot(){
  if(!db||!S.uid){db=null;S.mode='local';S.uid=LS.get('me').id||(()=>{const id='local'+uid6();LS.set('me',{id});return id})()}
  if(c&&c.use){c.use('sample').then(s=>{sample=s;render()});c.use('dictation').then(d=>{setupDict(d);render()});c.use('mcp').then(m=>{mcp=m;render()});c.use('assets').then(x=>{assets=x;render()})}
  const slow=setTimeout(()=>{S.slow=true;render()},10000);
- let got=0;const ok=()=>{if(++got>=7){clearTimeout(slow);S.ready=true;render()}};
+ let got=0;const ok=()=>{if(++got>=8){clearTimeout(slow);S.ready=true;render()}};
+ let gt=0;S.gatos={};watch('gatos',o=>{S.gatos=o;if(!gt++)ok();else render()});
  let a=0,b=0,f=0,la=0,fc=0;S.fv=0;S.lanc={};
  watch('perfis',o=>{S.perfis=o;if(!a++)ok();else render()});
  watch('checkins',o=>{index(o);S.fv++;if(!b++)ok();else render()});
